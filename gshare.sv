@@ -4,18 +4,19 @@ module gshare #(
   input  logic        clk, rst_n,
   input  logic [31:0] pc,                 // branch to predict
   output logic        predict,
+  output logic [IDX_BITS - 1:0] predict_idx,    // counter used for this prediction
   input  logic        update,             // 1 = a result has arrived
-  input  logic [31:0] update_pc,          // which branch it belongs to
+  input  logic [IDX_BITS - 1:0] update_idx,     // that same number, sent back with the result
   input  logic        taken
 );
   localparam int N = 1 << IDX_BITS;
 
-  logic [IDX_BITS-1:0] idx, update_idx, history;
+  logic [IDX_BITS - 1:0] idx,history;
   logic [N-1:0]        predictions;       // one bit from each counter
 
 
   assign idx = pc[IDX_BITS + 1 : 2] ^ history;
-  assign update_idx = update_pc[IDX_BITS + 1 : 2] ^ history;
+  assign predict_idx = idx;
 
   always_ff @(posedge clk or negedge rst_n) begin
   if (!rst_n)

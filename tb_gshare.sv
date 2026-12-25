@@ -3,14 +3,15 @@ module tb_gshare;
   localparam int N = 1 << IDX_BITS;
 
   logic clk = 0, rst_n = 0, update = 0, taken = 0, predict;
-  logic [31:0] pc = 0, update_pc = 0;
+  logic [31:0] pc = 0;
+  logic [IDX_BITS-1:0] predict_idx, update_idx = 0;
   int errors = 0, checks = 0;
   int model [N];                     // the reference model
   int hist = 0;
 
   gshare #(.IDX_BITS(IDX_BITS)) dut (
     .clk(clk),.rst_n(rst_n),.update(update),.taken(taken),.predict(predict),
-    .update_pc(update_pc),.pc(pc)
+    .predict_idx(predict_idx),.update_idx(update_idx),.pc(pc)
   );
 
   always #5 clk = ~clk;
@@ -33,7 +34,7 @@ module tb_gshare;
     end
 
 
-    update = 1; update_pc = addr; taken = t;
+    update = 1; update_idx = predict_idx; taken = t;
     @(negedge clk);
     update = 0;
 

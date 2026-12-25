@@ -2,13 +2,14 @@ module tb_compare;
   logic clk = 0, rst_n = 0, update = 0, taken = 0;
   logic [31:0] pc = 0;
   logic pred_b, pred_g;              // bimodal's and gshare's guesses
+  logic [3:0] idx_g;                 // counter number gshare used
   int wrong_b, wrong_g;
 
   bimodal u_bimodal (.clk(clk), .rst_n(rst_n), .pc(pc), .predict(pred_b),
                      .update(update), .update_pc(pc), .taken(taken));
 
   gshare u_gshare (.clk(clk), .rst_n(rst_n), .pc(pc), .predict(pred_g),
-                     .update(update), .update_pc(pc), .taken(taken));
+                     .update(update), .predict_idx(idx_g), .update_idx(idx_g), .taken(taken));
 
   always #5 clk = ~clk;
 
